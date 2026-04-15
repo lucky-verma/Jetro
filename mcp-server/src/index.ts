@@ -2345,6 +2345,26 @@ function validateReadOnlySQL(sql: string): void {
       throw new Error(`SQL keyword "${kw}" is not allowed in read-only queries`);
     }
   }
+
+  // Block DuckDB file-access functions that can read arbitrary files outside the workspace.
+  // These are table-producing functions valid inside SELECT, so keyword blocking above won't catch them.
+  const dangerousFunctions = [
+    "read_csv", "read_csv_auto",
+    "read_parquet",
+    "read_json", "read_json_auto", "read_ndjson", "read_ndjson_auto",
+    "read_text",
+    "read_blob",
+    "read_xlsx", "read_xlsx_auto",
+    "st_read",        // spatial extension
+    "iceberg_scan",   // iceberg extension
+    "delta_scan",     // delta extension
+  ];
+  for (const fn of dangerousFunctions) {
+    const fnPattern = new RegExp(`\\b${fn}\\s*\\(`, "i");
+    if (fnPattern.test(stripped)) {
+      throw new Error(`Function "${fn}" is not allowed — use jet_parse or jet_exec to read files`);
+    }
+  }
 }
 
 async function handleJetQuery(args: { sql: string }): Promise<string> {

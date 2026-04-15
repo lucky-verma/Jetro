@@ -955,9 +955,6 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
         vscode.commands.executeCommand("jetro.addData", importProjSlug);
         break;
       }
-      case "addConnection":
-        vscode.commands.executeCommand("jetro.addData");
-        break;
       case "selectDataset": {
         const { slug: dsSlug } = msg.data as { slug: string };
         // Preview first 100 rows in editor
